@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistem Keuangan Sekolah</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f4f6f9; }
+        .container { max-width: 800px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .badge { padding: 5px 10px; border-radius: 4px; color: white; font-weight: bold; }
+        .biasa { background-color: #ff9800; }
+        .tinggi { background-color: #4caf50; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .form-box { margin-top: 20px; padding: 15px; background: #fafafa; border: 1px solid #eee; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Sistem Informasi Keuangan Sekolah</h2>
+    <p>Status Keamanan Saat Ini: 
+        <span class="badge {{ 'tinggi' if mode == 'Tinggi' else 'biasa' }}">{{ mode }}</span>
+        | <a href="{{ url_for('pengaturan_keamanan') }}">Ubah Pengaturan</a>
+    </p>
+    
+    <hr>
+    
+    <h3>Jurnal Transaksi</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th>Keterangan</th>
+                <th>Tipe</th>
+                <th>Jumlah (Rp)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in data %}
+            <tr>
+                <td>{{ item.tanggal }}</td>
+            
+                <td>{{ item.keterangan | safe if mode == 'Biasa' else item.keterangan }}</td>
+                <td>{{ item.tipe }}</td>
+                <td>{{ "{:,.0f}".format(item.jumlah) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <h4>Total Saldo Kas: Rp {{ "{:,.0f}".format(saldo) }}</h4>
+
+    <div class="form-box">
+        <h3>Tambah Transaksi Baru</h3>
+        {% if mode == "Tinggi" %}
+            <p style="color: red; font-style: italic;">Fitur Tambah Data Dinonaktifkan. Mode Keamanan Tinggi aktif, isi website dikunci sepenuhnya.</p>
+        {% else %}
+            <form method="POST" action="/">
+                <label>Keterangan:</label><br>
+                <input type="text" name="keterangan" required placeholder="Contoh: Bayar Listrik" style="width: 100%; padding: 5px;"><br><br>
+                
+                <label>Tipe Transaksi:</label><br>
+                <select name="tipe" style="padding: 5px;">
+                    <option value="Pemasukan">Pemasukan</option>
+                    <option value="Pengeluaran">Pengeluaran</option>
+                </select><br><br>
+                
+                <label>Jumlah (Rp):</label><br>
+                <input type="number" name="jumlah" required style="padding: 5px;"><br><br>
+                
+                <button type="submit" style="padding: 8px 15px; background-color: #007bff; color: white; border: none; cursor: pointer;">Simpan Transaksi</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>
